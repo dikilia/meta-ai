@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Meta Chain Prompter v2</title>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-4xl w-full bg-slate-800 rounded-2xl shadow-2xl p-8 border border-slate-700">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-blue-400">Meta AI Prompt Engine</h1>
+            <p class="text-slate-400">Professional Chain Prompting with Llama 3 Backend</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Inputs -->
+            <input id="subject" type="text" placeholder="Subject (e.g. Cyberpunk Warrior)" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+            <input id="action" type="text" placeholder="Action (e.g. running through rain)" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+            <input id="env" type="text" placeholder="Environment (e.g. Neo-Tokyo alleyway)" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+            <input id="style" type="text" placeholder="Art Style (e.g. Cinematic Hyper-realism)" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+            <input id="lighting" type="text" placeholder="Lighting (e.g. Pink Neon & Volumetric Fog)" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+            <input id="camera" type="text" placeholder="Camera/Lens (e.g. 35mm wide angle, low shot)" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+            <input id="mood" type="text" placeholder="Mood (e.g. Gritty, Suspenseful)" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+            <input id="quality" type="text" value="8k, photorealistic, masterpiece" class="bg-slate-900 p-3 rounded border border-slate-700 focus:border-blue-500 outline-none">
+        </div>
+
+        <button onclick="generate()" id="genBtn" class="w-full mt-6 bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl transition-all">
+            GENERATE REFINED PROMPT
+        </button>
+
+        <div id="resultBox" class="hidden mt-8 p-6 bg-black rounded-lg border border-blue-900/50">
+            <h2 class="text-xs font-bold text-blue-500 uppercase mb-2">Final Meta AI Chain Prompt:</h2>
+            <p id="output" class="text-lg leading-relaxed text-slate-200"></p>
+            <button onclick="copyText()" class="mt-4 text-sm text-slate-500 hover:text-white underline">Copy to Clipboard</button>
+        </div>
+    </div>
+
+    <script>
+        async function generate() {
+            const btn = document.getElementById('genBtn');
+            btn.innerText = "AI IS THINKING...";
+            
+            const payload = {
+                subject: document.getElementById('subject').value,
+                action: document.getElementById('action').value,
+                environment: document.getElementById('env').value,
+                style: document.getElementById('style').value,
+                lighting: document.getElementById('lighting').value,
+                camera: document.getElementById('camera').value,
+                mood: document.getElementById('mood').value,
+                quality: document.getElementById('quality').value
+            };
+
+            const response = await fetch('/generate-prompt', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            document.getElementById('output').innerText = data.refined_prompt;
+            document.getElementById('resultBox').classList.remove('hidden');
+            btn.innerText = "GENERATE REFINED PROMPT";
+        }
+
+        function copyText() {
+            const text = document.getElementById('output').innerText;
+            navigator.clipboard.writeText(text);
+            alert("Copied!");
+        }
+    </script>
+</body>
+</html>
